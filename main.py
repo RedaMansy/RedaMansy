@@ -1,39 +1,27 @@
-import datetime
 from datetime import date
-import enum
-import re
-import os
 
-
+DATE_STARTED = date(2018, 7, 9)
+LINE_PREFIX = "- ⚡ Fun fact"
 
 
 def delta_days():
+    return (date.today() - DATE_STARTED).days
 
-    date_started = datetime.date(2018, 7, 9)
-    today = date.today()
-
-    delta = today - date_started
-
-    return delta.days
-
-days = delta_days()
 
 def edit_readme(days):
-    with open("README.md") as readmefile:
+    with open("README.md", encoding="utf-8") as readmefile:
         data = readmefile.readlines()
 
-    # print(data[11])
-    data[11] = f"- ⚡ Fun fact **I've been journaling every day for {days} days straight**\n"
+    for i, line in enumerate(data):
+        if line.startswith(LINE_PREFIX):
+            data[i] = f"{LINE_PREFIX} **I've been journaling every day for {days} days straight**\n"
+            break
+    else:
+        raise SystemExit(f"Could not find a line starting with {LINE_PREFIX!r} in README.md")
 
-    with open("README.md", "w") as readmefile:
+    with open("README.md", "w", encoding="utf-8") as readmefile:
         readmefile.writelines(data)
 
-edit_readme(days)
 
-try:
-    ACTIONS_SECRET = os.environ["ACTIONS_SECRET"]
-except KeyError:
-    ACTIONS_SECRET = "Token not available!"
-
-
-
+if __name__ == "__main__":
+    edit_readme(delta_days())
